@@ -3,7 +3,11 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Activity, Heart, Brain, ArrowRight, TrendingUp, Users, Database } from "lucide-react";
 
-export default function Dashboard() {
+interface DashboardProps {
+  onLogout?: () => void;
+}
+
+export default function Dashboard({ onLogout }: DashboardProps) {
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -21,7 +25,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#1f2121] text-foreground font-body">
-      <Sidebar />
+      <Sidebar onLogout={onLogout} />
       <main className="lg:ml-72 p-4 md:p-8 lg:p-12">
         <motion.div 
           variants={container}

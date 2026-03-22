@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,9 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ResultCard } from "@/components/ResultCard";
 import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
+import { analyzeHeart, type FieldAnalysis } from "@/lib/valueRanges";
 
 export default function HeartForm() {
   const { mutate, isPending, data, reset } = usePredictHeart();
+  const [inputAnalysis, setInputAnalysis] = useState<FieldAnalysis[] | undefined>(undefined);
 
   const form = useForm<HeartInput>({
     resolver: zodResolver(heartInputSchema),
@@ -31,12 +34,14 @@ export default function HeartForm() {
   });
 
   const onSubmit = (values: HeartInput) => {
+    setInputAnalysis(analyzeHeart(values));
     mutate(values);
   };
 
   const handleReset = () => {
     reset();
     form.reset();
+    setInputAnalysis(undefined);
   };
 
   return (
@@ -73,7 +78,7 @@ export default function HeartForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Age</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-age" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -88,7 +93,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">Sex</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-sex">
                                 <SelectValue placeholder="Select sex" />
                               </SelectTrigger>
                             </FormControl>
@@ -110,7 +115,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">Chest Pain Type</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-chestPainType">
                                 <SelectValue placeholder="Select type" />
                               </SelectTrigger>
                             </FormControl>
@@ -133,7 +138,7 @@ export default function HeartForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Resting BP</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-restingBP" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -147,7 +152,7 @@ export default function HeartForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Cholesterol</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-cholesterol" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -162,7 +167,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">Fasting BS {'>'} 120mg/dl</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-fastingBS">
                                 <SelectValue placeholder="Select..." />
                               </SelectTrigger>
                             </FormControl>
@@ -184,7 +189,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">Resting ECG</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-restingECG">
                                 <SelectValue placeholder="Select..." />
                               </SelectTrigger>
                             </FormControl>
@@ -206,7 +211,7 @@ export default function HeartForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Max Heart Rate</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-maxHR" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -221,7 +226,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">Exercise Angina</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-exerciseAngina">
                                 <SelectValue placeholder="Select..." />
                               </SelectTrigger>
                             </FormControl>
@@ -242,7 +247,7 @@ export default function HeartForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Oldpeak</FormLabel>
                           <FormControl>
-                            <Input type="number" step="0.1" {...field} className="input-field" />
+                            <Input type="number" step="0.1" {...field} className="input-field" data-testid="input-oldpeak" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -257,7 +262,7 @@ export default function HeartForm() {
                           <FormLabel className="text-white/80">ST Slope</FormLabel>
                           <Select onValueChange={(val) => field.onChange(parseInt(val))} defaultValue={field.value.toString()}>
                             <FormControl>
-                              <SelectTrigger className="input-field">
+                              <SelectTrigger className="input-field" data-testid="select-stSlope">
                                 <SelectValue placeholder="Select..." />
                               </SelectTrigger>
                             </FormControl>
@@ -276,6 +281,7 @@ export default function HeartForm() {
                   <button 
                     type="submit" 
                     disabled={isPending}
+                    data-testid="button-analyze"
                     className="w-full py-4 mt-8 rounded-xl font-semibold bg-gradient-to-r from-red-600 to-red-400 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
                     {isPending ? "Analyzing..." : "Analyze Risk"}
@@ -289,7 +295,8 @@ export default function HeartForm() {
               <ResultCard 
                 result={data || null} 
                 loading={isPending} 
-                onReset={handleReset} 
+                onReset={handleReset}
+                inputAnalysis={inputAnalysis}
               />
               
               {!data && !isPending && (

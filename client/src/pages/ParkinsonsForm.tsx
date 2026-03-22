@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,9 +9,11 @@ import { Input } from "@/components/ui/input";
 import { ResultCard } from "@/components/ResultCard";
 import { Brain } from "lucide-react";
 import { motion } from "framer-motion";
+import { analyzeParkinsons, type FieldAnalysis } from "@/lib/valueRanges";
 
 export default function ParkinsonsForm() {
   const { mutate, isPending, data, reset } = usePredictParkinsons();
+  const [inputAnalysis, setInputAnalysis] = useState<FieldAnalysis[] | undefined>(undefined);
 
   const form = useForm<ParkinsonsInput>({
     resolver: zodResolver(parkinsonsInputSchema),
@@ -41,25 +44,39 @@ export default function ParkinsonsForm() {
   });
 
   const onSubmit = (values: ParkinsonsInput) => {
+    setInputAnalysis(analyzeParkinsons({
+      mdvpJitterPct: values.mdvpJitterPct,
+      mdvpShimmer: values.mdvpShimmer,
+      nhr: values.nhr,
+      hnr: values.hnr,
+      ppe: values.ppe,
+      rpde: values.rpde,
+      dfa: values.dfa,
+      spread1: values.spread1,
+      spread2: values.spread2,
+      mdvpFo: values.mdvpFo,
+      mdvpFhi: values.mdvpFhi,
+      mdvpFlo: values.mdvpFlo,
+    }));
     mutate(values);
   };
 
   const handleReset = () => {
     reset();
     form.reset();
+    setInputAnalysis(undefined);
   };
 
-  // Helper to render groups of inputs
   const renderField = (name: keyof ParkinsonsInput, label: string) => (
     <FormField
-      key={name}
+      key={label}
       control={form.control}
       name={name}
       render={({ field }) => (
         <FormItem>
           <FormLabel className="text-white/70 text-xs uppercase tracking-wide">{label}</FormLabel>
           <FormControl>
-            <Input type="number" step="0.000001" {...field} className="input-field text-sm py-2" />
+            <Input type="number" step="0.000001" {...field} name={String(field.name)} className="input-field text-sm py-2" data-testid={`input-${String(name)}`} />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -93,7 +110,6 @@ export default function ParkinsonsForm() {
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                   
-                  {/* Section 1: Frequency */}
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                       <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
@@ -108,7 +124,6 @@ export default function ParkinsonsForm() {
 
                   <div className="border-t border-white/10 my-6"></div>
 
-                  {/* Section 2: Jitter */}
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                       <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
@@ -125,7 +140,6 @@ export default function ParkinsonsForm() {
 
                   <div className="border-t border-white/10 my-6"></div>
 
-                  {/* Section 3: Shimmer */}
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                       <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
@@ -143,7 +157,6 @@ export default function ParkinsonsForm() {
 
                   <div className="border-t border-white/10 my-6"></div>
 
-                  {/* Section 4: Complexity */}
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                       <span className="w-1 h-6 bg-purple-500 rounded-full"></span>
@@ -164,6 +177,7 @@ export default function ParkinsonsForm() {
                   <button 
                     type="submit" 
                     disabled={isPending}
+                    data-testid="button-analyze"
                     className="w-full py-4 mt-8 rounded-xl font-semibold bg-gradient-to-r from-purple-600 to-purple-400 text-white shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
                     {isPending ? "Analyzing..." : "Analyze Risk"}
@@ -177,7 +191,8 @@ export default function ParkinsonsForm() {
               <ResultCard 
                 result={data || null} 
                 loading={isPending} 
-                onReset={handleReset} 
+                onReset={handleReset}
+                inputAnalysis={inputAnalysis}
               />
               
               {!data && !isPending && (
@@ -188,7 +203,6 @@ export default function ParkinsonsForm() {
                 </div>
               )}
 
-              {/* Info Card */}
               <div className="glass-card p-6 rounded-2xl text-sm text-muted-foreground">
                 <h4 className="text-white font-medium mb-2">About Parkinson's Metrics</h4>
                 <p>

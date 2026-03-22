@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,9 +9,11 @@ import { Input } from "@/components/ui/input";
 import { ResultCard } from "@/components/ResultCard";
 import { Activity } from "lucide-react";
 import { motion } from "framer-motion";
+import { analyzeDiabetes, type FieldAnalysis } from "@/lib/valueRanges";
 
 export default function DiabetesForm() {
   const { mutate, isPending, data, reset } = usePredictDiabetes();
+  const [inputAnalysis, setInputAnalysis] = useState<FieldAnalysis[] | undefined>(undefined);
 
   const form = useForm<DiabetesInput>({
     resolver: zodResolver(diabetesInputSchema),
@@ -27,12 +30,14 @@ export default function DiabetesForm() {
   });
 
   const onSubmit = (values: DiabetesInput) => {
+    setInputAnalysis(analyzeDiabetes(values));
     mutate(values);
   };
 
   const handleReset = () => {
-    reset(); // Reset mutation state
-    form.reset(); // Reset form values
+    reset();
+    form.reset();
+    setInputAnalysis(undefined);
   };
 
   return (
@@ -69,7 +74,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Pregnancies</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-pregnancies" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -82,7 +87,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Glucose Level</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-glucose" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -95,7 +100,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Blood Pressure</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-bloodPressure" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -108,7 +113,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Skin Thickness</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-skinThickness" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -121,7 +126,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Insulin</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-insulin" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -134,7 +139,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">BMI</FormLabel>
                           <FormControl>
-                            <Input type="number" step="0.1" {...field} className="input-field" />
+                            <Input type="number" step="0.1" {...field} className="input-field" data-testid="input-bmi" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -147,7 +152,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Pedigree Function</FormLabel>
                           <FormControl>
-                            <Input type="number" step="0.001" {...field} className="input-field" />
+                            <Input type="number" step="0.001" {...field} className="input-field" data-testid="input-pedigree" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -160,7 +165,7 @@ export default function DiabetesForm() {
                         <FormItem>
                           <FormLabel className="text-white/80">Age</FormLabel>
                           <FormControl>
-                            <Input type="number" {...field} className="input-field" />
+                            <Input type="number" {...field} className="input-field" data-testid="input-age" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -171,6 +176,7 @@ export default function DiabetesForm() {
                   <button 
                     type="submit" 
                     disabled={isPending}
+                    data-testid="button-analyze"
                     className="w-full py-4 mt-8 rounded-xl font-semibold bg-gradient-to-r from-blue-600 to-blue-400 text-white shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
                     {isPending ? "Analyzing..." : "Analyze Risk"}
@@ -184,7 +190,8 @@ export default function DiabetesForm() {
               <ResultCard 
                 result={data || null} 
                 loading={isPending} 
-                onReset={handleReset} 
+                onReset={handleReset}
+                inputAnalysis={inputAnalysis}
               />
               
               {!data && !isPending && (

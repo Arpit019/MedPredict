@@ -7,6 +7,7 @@ import {
 } from './schema';
 
 export { diabetesInputSchema, heartInputSchema, parkinsonsInputSchema };
+export type { DiabetesInput, HeartInput, ParkinsonsInput } from './schema';
 
 export const errorSchemas = {
   validation: z.object({

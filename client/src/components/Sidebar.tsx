@@ -4,7 +4,7 @@ import {
   Activity, 
   Heart, 
   Brain, 
-  Settings, 
+  LogOut,
   Menu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,11 @@ const navItems = [
   { label: "Parkinson's", href: "/parkinsons", icon: Brain, color: "text-purple-400" },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  onLogout?: () => void;
+}
+
+export function Sidebar({ onLogout }: SidebarProps) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -51,11 +55,21 @@ export function Sidebar() {
         ))}
       </div>
 
-      <div className="p-4 border-t border-white/10">
-        <div className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-white transition-colors cursor-pointer rounded-xl hover:bg-white/5">
-          <Settings className="w-5 h-5" />
-          <span className="font-medium">Settings</span>
+      <div className="p-4 border-t border-white/10 space-y-1">
+        <div className="px-4 py-2 mb-1">
+          <p className="text-xs text-muted-foreground">Signed in as</p>
+          <p className="text-sm text-white font-medium truncate">aayushabhatta</p>
         </div>
+        {onLogout && (
+          <button
+            onClick={onLogout}
+            data-testid="button-logout"
+            className="w-full flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-red-400 transition-colors cursor-pointer rounded-xl hover:bg-red-500/5 text-left"
+          >
+            <LogOut className="w-5 h-5" />
+            <span className="font-medium">Sign Out</span>
+          </button>
+        )}
       </div>
     </div>
   );
