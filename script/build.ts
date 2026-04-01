@@ -35,8 +35,18 @@ const allowlist = [
 async function buildAll() {
   await rm("dist", { recursive: true, force: true });
 
-  console.log("building client...");
-  await viteBuild();
+  // Allow GitHub Actions (or local dev) to set a custom base path.
+  // For GitHub Pages project sites the base is typically /<repo-name>/
+  const base = process.env.VITE_BASE_PATH || "/";
+
+  console.log(`building client (base="${base}")...`);
+  await viteBuild({ base });
+
+  // Skip server build when targeting GitHub Pages (static-only)
+  if (process.env.VITE_GITHUB_PAGES === "true") {
+    console.log("GitHub Pages mode – skipping server build.");
+    return;
+  }
 
   console.log("building server...");
   const pkg = JSON.parse(await readFile("package.json", "utf-8"));

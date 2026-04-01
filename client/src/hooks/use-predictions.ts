@@ -1,28 +1,41 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { 
-  api, 
-  type PredictionResponse, 
-  type DiabetesInput, 
-  type HeartInput, 
-  type ParkinsonsInput 
+import {
+  api,
+  type PredictionResponse,
+  type DiabetesInput,
+  type HeartInput,
+  type ParkinsonsInput,
 } from "@shared/routes";
+import {
+  clientPredictDiabetes,
+  clientPredictHeart,
+  clientPredictParkinsons,
+} from "@/lib/clientPredict";
+
+// When built for GitHub Pages (static hosting) there is no Express backend.
+// VITE_GITHUB_PAGES=true is injected by the GitHub Actions workflow.
+const isGitHubPages = import.meta.env.VITE_GITHUB_PAGES === "true";
+
+// Simulate a short async delay so the loading state is visible
+const delay = (ms = 700) => new Promise((r) => setTimeout(r, ms));
 
 // === POST: Diabetes Prediction ===
 export function usePredictDiabetes() {
   return useMutation({
-    mutationFn: async (data: DiabetesInput) => {
-      // Coerce inputs to numbers (handled by zod schema but safe to ensure here if raw form)
+    mutationFn: async (data: DiabetesInput): Promise<PredictionResponse> => {
+      if (isGitHubPages) {
+        await delay();
+        return clientPredictDiabetes(data);
+      }
       const res = await fetch(api.predict.diabetes.path, {
         method: api.predict.diabetes.method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.message || 'Prediction failed');
+        throw new Error(error.message || "Prediction failed");
       }
-
       return api.predict.diabetes.responses[200].parse(await res.json());
     },
   });
@@ -31,18 +44,20 @@ export function usePredictDiabetes() {
 // === POST: Heart Prediction ===
 export function usePredictHeart() {
   return useMutation({
-    mutationFn: async (data: HeartInput) => {
+    mutationFn: async (data: HeartInput): Promise<PredictionResponse> => {
+      if (isGitHubPages) {
+        await delay();
+        return clientPredictHeart(data);
+      }
       const res = await fetch(api.predict.heart.path, {
         method: api.predict.heart.method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.message || 'Prediction failed');
+        throw new Error(error.message || "Prediction failed");
       }
-
       return api.predict.heart.responses[200].parse(await res.json());
     },
   });
@@ -51,27 +66,30 @@ export function usePredictHeart() {
 // === POST: Parkinsons Prediction ===
 export function usePredictParkinsons() {
   return useMutation({
-    mutationFn: async (data: ParkinsonsInput) => {
+    mutationFn: async (data: ParkinsonsInput): Promise<PredictionResponse> => {
+      if (isGitHubPages) {
+        await delay();
+        return clientPredictParkinsons(data);
+      }
       const res = await fetch(api.predict.parkinsons.path, {
         method: api.predict.parkinsons.method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.message || 'Prediction failed');
+        throw new Error(error.message || "Prediction failed");
       }
-
       return api.predict.parkinsons.responses[200].parse(await res.json());
     },
   });
 }
 
-// === GET: History List (Optional for dashboard stats) ===
+// === GET: History List ===
 export function useHistory() {
   return useQuery({
     queryKey: [api.history.list.path],
+    enabled: !isGitHubPages,
     queryFn: async () => {
       const res = await fetch(api.history.list.path);
       if (!res.ok) throw new Error("Failed to fetch history");

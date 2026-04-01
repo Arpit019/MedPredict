@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Switch, Route } from "wouter";
+import { Switch, Route, Router } from "wouter";
+import { useHashLocation } from "wouter/use-hash-location";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,7 +13,11 @@ import DiabetesForm from "@/pages/DiabetesForm";
 import HeartForm from "@/pages/HeartForm";
 import ParkinsonsForm from "@/pages/ParkinsonsForm";
 
-function Router({ onLogout }: { onLogout: () => void }) {
+// On GitHub Pages (static hosting) use hash-based routing so that
+// page refreshes and direct links work without a server rewrite rule.
+const isGitHubPages = import.meta.env.VITE_GITHUB_PAGES === "true";
+
+function AppRoutes({ onLogout }: { onLogout: () => void }) {
   return (
     <Switch>
       <Route path="/" component={() => <Dashboard onLogout={onLogout} />} />
@@ -36,14 +41,20 @@ function App() {
     setIsAuthenticated(false);
   };
 
+  const content = isAuthenticated ? (
+    <AppRoutes onLogout={handleLogout} />
+  ) : (
+    <Login onLogin={handleLogin} />
+  );
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        {isAuthenticated ? (
-          <Router onLogout={handleLogout} />
+        {isGitHubPages ? (
+          <Router hook={useHashLocation}>{content}</Router>
         ) : (
-          <Login onLogin={handleLogin} />
+          content
         )}
       </TooltipProvider>
     </QueryClientProvider>
